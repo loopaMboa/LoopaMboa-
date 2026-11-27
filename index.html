@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>LOOPAMBOA | Achetez et vendez facilement au Cameroun</title>
+  <meta name="description" content="LOOPAMBOA est la plateforme de référence au Cameroun pour acheter, vendre et commander des produits en toute sécurité à Yaoundé, Douala et partout au pays.">
+  <meta name="keywords" content="LOOPAMBOA, achat Cameroun, vente en ligne Cameroun, petites annonces Yaoundé, Douala, marketplace Cameroun">
+  <meta name="robots" content="index, follow">
+
+  <script src="https://tailwindcss.com"></script>
+  <script src="https://jsdelivr.net"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+
+  <!-- Barre de navigation -->
+  <header class="bg-white shadow-sm sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-2">
+        <span class="text-2xl font-extrabold text-emerald-600 tracking-tight">LOOPAMBOA</span>
+        <span class="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-semibold">CM</span>
+      </div>
+
+      <!-- Barre de recherche Desktop -->
+      <div class="hidden md:flex flex-1 max-w-lg mx-8">
+        <input type="text" id="searchInput" placeholder="Rechercher un produit..." 
+               class="w-full border border-gray-300 rounded-l-lg px-4 py-2 focus:outline-none focus:border-emerald-500">
+        <button onclick="filterProducts()" class="bg-emerald-600 text-white px-5 py-2 rounded-r-lg font-medium hover:bg-emerald-700">
+          Rechercher
+        </button>
+      </div>
+
+      <!-- Actions utilisateur -->
+      <div class="flex items-center space-x-3" id="navActions">
+        <button onclick="openModal('authModal')" id="loginBtn" class="text-gray-700 hover:text-emerald-600 font-medium text-sm">
+          Connexion
+        </button>
+        <button onclick="logout()" id="logoutBtn" class="hidden text-red-600 hover:text-red-700 font-medium text-sm">
+          Déconnexion
+        </button>
+        <button onclick="handleSellClick()" class="bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-emerald-700 shadow">
+          + Vendre
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Bannière d'accueil -->
+  <section class="bg-gradient-to-r from-emerald-700 to-teal-600 text-white py-8 px-4 text-center">
+    <h1 class="text-2xl md:text-4xl font-bold mb-2">Achetez et vendez sur LOOPAMBOA</h1>
+    <p class="text-emerald-100 max-w-xl mx-auto text-sm">
+      La marketplace hybride du Cameroun : commandez directement ou discutez sur WhatsApp.
+    </p>
+    <!-- Recherche Mobile -->
+    <div class="mt-4 flex md:hidden max-w-md mx-auto">
+      <input type="text" id="searchInputMobile" placeholder="Que cherchez-vous ?" 
+             class="w-full text-gray-800 rounded-l-lg px-3 py-2 text-sm focus:outline-none">
+      <button onclick="filterProductsMobile()" class="bg-amber-500 text-gray-900 font-bold px-4 py-2 rounded-r-lg text-sm">
+        OK
+      </button>
+    </div>
+  </section>
+
+  <!-- Filtres par catégories -->
+  <section class="max-w-7xl mx-auto px-4 py-5">
+    <div class="flex space-x-2 overflow-x-auto pb-2">
+      <button onclick="filterCategory('Tout')" class="bg-emerald-600 text-white px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap">Tout</button>
+      <button onclick="filterCategory('Électronique')" class="bg-white text-gray-700 border px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap">Électronique</button>
+      <button onclick="filterCategory('Mode & Beauté')" class="bg-white text-gray-700 border px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap">Mode & Beauté</button>
+      <button onclick="filterCategory('Maison & Électroménager')" class="bg-white text-gray-700 border px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap">Maison</button>
+      <button onclick="filterCategory('Véhicules')" class="bg-white text-gray-700 border px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap">Véhicules</button>
+    </div>
+  </section>
+
+  <!-- Grille des annonces -->
+  <main class="max-w-7xl mx-auto px-4 pb-16">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-lg font-bold text-gray-800">Annonces disponibles</h2>
+      <span id="userStatus" class="text-xs text-emerald-700 font-medium"></span>
+    </div>
+    <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      <p class="text-gray-500 text-sm">Chargement des annonces...</p>
+    </div>
+  </main>
+
+  <!-- MODAL 1 : INSCRIPTION / CONNEXION -->
+  <div id="authModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 relative">
+      <button onclick="closeModal('authModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
+      <h3 class="text-xl font-bold mb-4 text-center" id="authTitle">Connexion à LOOPAMBOA</h3>
+      
+      <form id="authForm" onsubmit="handleAuth(event)" class="space-y-3">
+        <!-- Champs supplémentaires pour l'inscription -->
+        <div id="signupFields" class="hidden space-y-3">
+          <input type="text" id="fullName" placeholder="Nom complet (ex: Jean Kamga)" class="w-full border rounded-lg px-3 py-2 text-sm">
+          <input type="tel" id="phone" placeholder="Numéro WhatsApp (ex: 237690000000)" class="w-full border rounded-lg px-3 py-2 text-sm">
+          <select id="city" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+            <option value="Yaoundé">Yaoundé</option>
+            <option value="Douala">Douala</option>
+            <option value="Bafoussam">Bafoussam</option>
+            <option value="Garoua">Garoua</option>
+            <option value="Bamenda">Bamenda</option>
+            <option value="Autre">Autre ville</option>
+          </select>
+        </div>
+
+        <input type="email" id="email" required placeholder="Adresse email" class="w-full border rounded-lg px-3 py-2 text-sm">
+        <input type="password" id="password" required placeholder="Mot de passe (6 caractères min.)" class="w-full border rounded-lg px-3 py-2 text-sm">
+        
+        <button type="submit" id="authSubmitBtn" class="w-full bg-emerald-600 text-white py-2.5 rounded-lg font-semibold hover:bg-emerald-700">
+          Se connecter
+        </button>
+      </form>
+
+      <p class="text-center text-sm text-gray-600 mt-4">
+        <span id="authSwitchText">Pas encore de compte ?</span>
+        <button type="button" onclick="toggleAuthMode()" id="authSwitchBtn" class="text-emerald-600 font-bold ml-1">S'inscrire</button>
+      </p>
+    </div>
+  </div>
+
+  <!-- MODAL 2 : PUBLIER UNE ANNONCE -->
+  <div id="postModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 relative max-h-[90vh] overflow-y-auto">
+      <button onclick="closeModal('postModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
+      <h3 class="text-xl font-bold mb-4">Publier un article</h3>
+      
+      <form onsubmit="publishProduct(event)" class="space-y-3">
+        <input type="text" id="prodTitle" required placeholder="Titre de l'article (ex: iPhone 13 Pro)" class="w-full border rounded-lg px-3 py-2 text-sm">
+        <input type="number" id="prodPrice" required placeholder="Prix en FCFA (ex: 250000)" class="w-full border rounded-lg px-3 py-2 text-sm">
+        
+        <select id="prodCategory" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+          <option value="Électronique">Électronique</option>
+          <option value="Mode & Beauté">Mode & Beauté</option>
+          <option value="Maison & Électroménager">Maison & Électroménager</option>
+          <option value="Véhicules">Véhicules</option>
+        </select>
+
+        <select id="prodCity" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+          <option value="Yaoundé">Yaoundé</option>
+          <option value="Douala">Douala</option>
+          <option value="Bafoussam">Bafoussam</option>
+          <option value="Garoua">Garoua</option>
+          <option value="Autre">Autre ville</option>
+        </select>
+
+        <input type="url" id="prodImage" placeholder="Lien d'une photo (optionnel pour le test)" class="w-full border rounded-lg px-3 py-2 text-sm">
+        <textarea id="prodDesc" rows="3" placeholder="Description de l'état, livraison..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+
+        <button type="submit" class="w-full bg-emerald-600 text-white py-2.5 rounded-lg font-semibold hover:bg-emerald-700">
+          Publier maintenant
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Pied de page -->
+  <footer class="bg-gray-900 text-gray-400 py-8 text-center text-sm">
+    <p class="text-white font-bold text-lg">LOOPAMBOA</p>
+    <p class="text-xs mt-2">&copy; 2026 LOOPAMBOA Cameroun.</p>
+  </footer>
+
+  <script>
+    // =========================================================
+    // REMPLACEZ LES DEUX LIGNES CI-DESSOUS PAR VOS CLÉS SUPABASE
+    // =========================================================
+    const SUPABASE_URL = 'sb_publishable_d86w3giJ3x-dZVXd7qGC7w_XiII8xSn';
+    const SUPABASE_KEY = 'sb_publishable_d86w3giJ3x-dZVXd7qGC7w_XiII8xSn';
+    // =========================================================
+
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let currentUser = null;
+    let isSignup = false;
+    let allProducts = [];
+
+    // Vérifier si un utilisateur est déjà connecté au chargement
+    async function checkUser() {
+      const { data: { user } } = await supabase.auth.getUser();
+      currentUser = user;
+      updateUI();
+      loadProducts();
+    }
+
+    
